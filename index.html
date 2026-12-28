@@ -180,7 +180,7 @@
       document.getElementById("p2v-stats").innerHTML = `
         <div><div class="text-gray-400 text-xs">Price / A</div><div class="tabular">${data.p2v.priceOverA ?? "—"}</div></div>
         <div><div class="text-gray-400 text-xs">Drawdown ATH</div><div class="tabular">${fmtPct(data.p2v.drawdownFromAthPct)}</div></div>
-        <div><div class="text-gray-400 text-xs">Half-age avg</div><div class="tabular">${data.p2v.halfAgeAverageA != null ? "$" + fmt(data.p2v.halfAgeAverageA) : "—"}</div></div>
+        <div><div class="text-gray-400 text-xs">Half-age avg</div><div class="tabular">${data.p2v.halfAgeAverageA != null ? "$" + fmt(data.p2v.halfAgeAverageA) + " (A)" : "—"}</div></div>
         <div><div class="text-gray-400 text-xs">Hours lower</div><div class="tabular">${fmt(data.p2v.hoursRankedLower)}</div></div>
       `;
 
