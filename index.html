@@ -13,6 +13,8 @@
     .ma-row { cursor: pointer; }
     .ma-row:hover { background-color: #1a2230; }
     .ma-row.off { opacity: 0.45; }
+    .hist-row-extra { display: none; }
+    .hist-row-extra.show { display: table-row; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -116,6 +118,7 @@
           </thead>
           <tbody id="history-body"></tbody>
         </table>
+        <div id="history-toggle" class="p-3 text-center text-sm text-gray-400 hover:text-gray-200 cursor-pointer border-t border-gray-800 hidden">Show more</div>
       </div>
     </section>
   </div>
@@ -140,6 +143,7 @@
     }
 
     let chart;
+    let historyExpanded = false;
 
     function init(data) {
       document.getElementById("last-updated").textContent = `Last updated: ${data.meta.lastUpdated} (weekly close ${data.meta.weeklyCloseDate})`;
@@ -149,7 +153,6 @@
       document.getElementById("kpi-200w").textContent = w200 ? fmtPct(w200.pctVsClose) : "—";
       document.getElementById("kpi-realized").textContent = fmtPct(data.btc.onChain.realizedPrice.pctVsClose);
 
-      // Series config: name -> history key + default visible
       const series = [
         { name: "20W EMA", key: "ma20w", color: "#60A5FA", defaultOn: false },
         { name: "50W SMA", key: "ma50w", color: "#34D399", defaultOn: false },
@@ -194,10 +197,13 @@
       document.getElementById("mstr-card").innerHTML = treasuryCard(data.treasuries.mstr, "Strategy (MSTR)", "priceUsd");
       document.getElementById("swc-card").innerHTML = treasuryCard(data.treasuries.swc, "Smarter Web (SWC)", "priceGbp");
 
+      // History with expandable rows
       const hist = document.getElementById("history-body");
       hist.innerHTML = "";
-      [...data.history].reverse().forEach(h => {
-        hist.innerHTML += `<tr class="border-t border-gray-800">
+      const reversed = [...data.history].reverse();
+      reversed.forEach((h, i) => {
+        const extra = i >= 5 ? "hist-row-extra" : "";
+        hist.innerHTML += `<tr class="border-t border-gray-800 ${extra}">
           <td class="p-3">${h.date}</td>
           <td class="p-3 text-right">$${fmt(h.weeklyCloseUsd)}</td>
           <td class="p-3 text-right">${h.p2vPercentile != null ? h.p2vPercentile.toFixed(3) + "%" : "—"}</td>
@@ -207,7 +213,20 @@
         </tr>`;
       });
 
-      // Chart with all MA series; visibility controlled by table
+      const toggle = document.getElementById("history-toggle");
+      if (reversed.length > 5) {
+        toggle.classList.remove("hidden");
+        toggle.textContent = "Show more";
+        toggle.onclick = () => {
+          historyExpanded = !historyExpanded;
+          document.querySelectorAll(".hist-row-extra").forEach(row => {
+            row.classList.toggle("show", historyExpanded);
+          });
+          toggle.textContent = historyExpanded ? "Show less" : "Show more";
+        };
+      }
+
+      // Chart
       const ctx = document.getElementById("priceChart").getContext("2d");
       const datasets = [
         { label: "Weekly Close", data: data.history.map(h => h.weeklyCloseUsd), borderColor: "#F7931A", tension: 0.2, pointRadius: 0, hidden: false }
@@ -237,7 +256,6 @@
         }
       });
 
-      // Toggle series from MA table rows
       matrix.querySelectorAll(".ma-row").forEach(row => {
         row.addEventListener("click", () => {
           const name = row.dataset.series;
