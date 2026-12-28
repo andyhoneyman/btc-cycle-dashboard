@@ -10,6 +10,9 @@
     body { background-color: #0B0F14; color: #E5E7EB; }
     .card { background-color: #121821; border: 1px solid #1F2937; }
     .tabular { font-variant-numeric: tabular-nums; }
+    .ma-row { cursor: pointer; }
+    .ma-row:hover { background-color: #1a2230; }
+    .ma-row.off { opacity: 0.45; }
   </style>
 </head>
 <body class="min-h-screen">
@@ -136,8 +139,9 @@
       return `<span class="${color} text-xs">${pos}</span>`;
     }
 
+    let chart;
+
     function init(data) {
-      // Populate
       document.getElementById("last-updated").textContent = `Last updated: ${data.meta.lastUpdated} (weekly close ${data.meta.weeklyCloseDate})`;
       document.getElementById("kpi-close").textContent = "$" + fmt(data.btc.weeklyCloseUsd);
       document.getElementById("kpi-p2v").textContent = data.p2v.percentile != null ? data.p2v.percentile.toFixed(3) + "%" : "—";
@@ -145,19 +149,28 @@
       document.getElementById("kpi-200w").textContent = w200 ? fmtPct(w200.pctVsClose) : "—";
       document.getElementById("kpi-realized").textContent = fmtPct(data.btc.onChain.realizedPrice.pctVsClose);
 
-      // MA matrix
+      // Series config: name -> history key + default visible
+      const series = [
+        { name: "20W EMA", key: "ma20w", color: "#60A5FA", defaultOn: false },
+        { name: "50W SMA", key: "ma50w", color: "#34D399", defaultOn: false },
+        { name: "100W SMA", key: "ma100w", color: "#A78BFA", defaultOn: false },
+        { name: "200W SMA", key: "ma200w", color: "#6B7280", defaultOn: true }
+      ];
+
       const matrix = document.getElementById("ma-matrix");
       matrix.innerHTML = "";
       data.btc.mas.forEach(m => {
-        matrix.innerHTML += `<tr class="border-t border-gray-800">
+        const s = series.find(x => x.name === m.name);
+        const on = s ? s.defaultOn : false;
+        matrix.innerHTML += `<tr class="ma-row border-t border-gray-800 ${on ? "" : "off"}" data-series="${m.name}">
           <td class="py-1.5">${m.name}</td>
           <td class="py-1.5 text-right">${fmtPct(m.pctVsClose)}</td>
           <td class="py-1.5 text-right">${posPill(m.position)}</td>
         </tr>`;
       });
+
       document.getElementById("sopr-value").textContent = data.btc.onChain.sopr != null ? data.btc.onChain.sopr.toFixed(3) : "—";
 
-      // P2V
       const pct = data.p2v.percentile;
       document.getElementById("p2v-pct").textContent = pct != null ? pct.toFixed(3) + "%" : "—";
       document.getElementById("p2v-bar").style.width = (pct != null ? Math.min(pct, 100) : 0) + "%";
@@ -168,7 +181,6 @@
         <div><div class="text-gray-400 text-xs">Hours lower</div><div class="tabular">${fmt(data.p2v.hoursRankedLower)}</div></div>
       `;
 
-      // Treasuries
       function treasuryCard(t, label, priceKey) {
         return `
           <div class="text-sm font-medium mb-2">${label}</div>
@@ -182,7 +194,6 @@
       document.getElementById("mstr-card").innerHTML = treasuryCard(data.treasuries.mstr, "Strategy (MSTR)", "priceUsd");
       document.getElementById("swc-card").innerHTML = treasuryCard(data.treasuries.swc, "Smarter Web (SWC)", "priceGbp");
 
-      // History (newest first in table)
       const hist = document.getElementById("history-body");
       hist.innerHTML = "";
       [...data.history].reverse().forEach(h => {
@@ -196,17 +207,26 @@
         </tr>`;
       });
 
-      // Chart (ascending chronological order)
+      // Chart with all MA series; visibility controlled by table
       const ctx = document.getElementById("priceChart").getContext("2d");
-      new Chart(ctx, {
+      const datasets = [
+        { label: "Weekly Close", data: data.history.map(h => h.weeklyCloseUsd), borderColor: "#F7931A", tension: 0.2, pointRadius: 0, hidden: false }
+      ];
+      series.forEach(s => {
+        datasets.push({
+          label: s.name,
+          data: data.history.map(h => h[s.key]),
+          borderColor: s.color,
+          borderDash: [4, 4],
+          tension: 0.2,
+          pointRadius: 0,
+          hidden: !s.defaultOn
+        });
+      });
+
+      chart = new Chart(ctx, {
         type: "line",
-        data: {
-          labels: data.history.map(h => h.date),
-          datasets: [
-            { label: "Weekly Close", data: data.history.map(h => h.weeklyCloseUsd), borderColor: "#F7931A", tension: 0.2, pointRadius: 0 },
-            { label: "200W SMA", data: data.history.map(h => h.ma200w), borderColor: "#6B7280", borderDash: [4,4], tension: 0.2, pointRadius: 0 }
-          ]
-        },
+        data: { labels: data.history.map(h => h.date), datasets },
         options: {
           responsive: true,
           plugins: { legend: { labels: { color: "#9CA3AF" } } },
@@ -215,6 +235,19 @@
             y: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } }
           }
         }
+      });
+
+      // Toggle series from MA table rows
+      matrix.querySelectorAll(".ma-row").forEach(row => {
+        row.addEventListener("click", () => {
+          const name = row.dataset.series;
+          const dsIndex = chart.data.datasets.findIndex(d => d.label === name);
+          if (dsIndex === -1) return;
+          const meta = chart.getDatasetMeta(dsIndex);
+          meta.hidden = !meta.hidden;
+          row.classList.toggle("off", meta.hidden);
+          chart.update();
+        });
       });
     }
 
