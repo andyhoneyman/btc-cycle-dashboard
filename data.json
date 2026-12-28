@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "lastUpdated": "2026-12-21",
+    "weeklyCloseDate": "2026-12-20",
+    "disclaimer": "Personal BTC cycle judgment log — not financial advice.",
+    "dataQualityWarnings": []
+  },
+  "btc": {
+    "spotUsd": 44935,
+    "weeklyCloseUsd": 46440,
+    "weeklyCloseNote": "",
+    "mas": [
+      { "name": "20W EMA", "source": "CoinLore weekly", "level": 66179, "position": "below", "pctVsClose": -29.8 },
+      { "name": "50W SMA", "source": "LookIntoBitcoin", "level": 58200, "position": "below", "pctVsClose": -20.2 },
+      { "name": "100W SMA", "source": "LookIntoBitcoin", "level": 45100, "position": "above", "pctVsClose": 2.9 },
+      { "name": "200W SMA", "source": "LookIntoBitcoin", "level": 31200, "position": "above", "pctVsClose": 48.8 }
+    ],
+    "onChain": {
+      "sthRealized": { "level": 52000, "position": "below", "pctVsClose": -10.7 },
+      "realizedPrice": { "level": 38500, "position": "above", "pctVsClose": 20.6 },
+      "sopr": 0.98,
+      "soprVs1": "below"
+    }
+  },
+  "p2v": {
+    "percentile": 0.105,
+    "price": 98000,
+    "priceOverA": 0.46,
+    "drawdownFromAthPct": -64.5,
+    "halfAgeAverageA": 212000,
+    "hoursRankedLower": 132,
+    "totalPriorHours": 125723,
+    "dataSource": "Bitstamp hourly",
+    "calculationTimestamp": null
+  },
+  "treasuries": {
+    "mstr": {
+      "priceUsd": 128.4,
+      "mnav": 1.18,
+      "mnav4w": "up 0.04",
+      "mnav8w": "down 0.12",
+      "btcPerShare": 0.00218,
+      "btcPerShare4w": "up 0.00004",
+      "btcPerShare8w": "up 0.00009"
+    },
+    "swc": {
+      "priceGbp": 42.5,
+      "mnav": 1.05,
+      "mnav4w": "flat",
+      "mnav8w": "up 0.03",
+      "btcPerShare": 0.00142,
+      "btcPerShare4w": "up 0.00002",
+      "btcPerShare8w": "up 0.00005"
+    },
+    "issuanceNote": ""
+  },
+  "history": [
+    { "date": "2026-12-21", "weeklyCloseUsd": 46440, "spotUsd": 44935, "p2vPercentile": 0.105, "ma20w": 66179, "ma50w": 58200, "ma100w": 45100, "ma200w": 31200, "vs200wPct": 48.8, "sthRealized": 52000, "realizedPrice": 38500, "sopr": 0.98, "mstrMnav": 1.18, "mstrBtcPerShare": 0.00218, "swcMnav": 1.05, "swcBtcPerShare": 0.00142 },
+    { "date": "2026-12-14", "weeklyCloseUsd": 48200, "spotUsd": 47100, "p2vPercentile": 0.18, "ma20w": 65500, "ma50w": 57800, "ma100w": 44800, "ma200w": 30800, "vs200wPct": 56.5, "sthRealized": 51500, "realizedPrice": 38200, "sopr": 1.01, "mstrMnav": 1.14, "mstrBtcPerShare": 0.00214, "swcMnav": 1.05, "swcBtcPerShare": 0.00140 }
+  ]
+}

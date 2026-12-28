@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dunblane HoDLer · BTC Cycle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background-color: #0B0F14; color: #E5E7EB; }
+    .card { background-color: #121821; border: 1px solid #1F2937; }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Header -->
+    <header class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Dunblane HoDLer · BTC Cycle</h1>
+        <p id="last-updated" class="text-sm text-gray-400">Last updated: —</p>
+      </div>
+      <p class="text-xs text-gray-500 max-w-md">Personal BTC cycle judgment log — not financial advice.</p>
+    </header>
+
+    <!-- Hero KPI strip -->
+    <section id="hero" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <div class="card rounded-lg p-4">
+        <div class="text-xs text-gray-400 uppercase tracking-wide">Weekly Close</div>
+        <div id="kpi-close" class="text-2xl font-semibold tabular mt-1">—</div>
+      </div>
+      <div class="card rounded-lg p-4">
+        <div class="text-xs text-gray-400 uppercase tracking-wide">P2V Percentile</div>
+        <div id="kpi-p2v" class="text-2xl font-semibold tabular mt-1">—</div>
+      </div>
+      <div class="card rounded-lg p-4">
+        <div class="text-xs text-gray-400 uppercase tracking-wide">vs 200W SMA</div>
+        <div id="kpi-200w" class="text-2xl font-semibold tabular mt-1">—</div>
+      </div>
+      <div class="card rounded-lg p-4">
+        <div class="text-xs text-gray-400 uppercase tracking-wide">vs Realized</div>
+        <div id="kpi-realized" class="text-2xl font-semibold tabular mt-1">—</div>
+      </div>
+    </section>
+
+    <!-- BTC Structure -->
+    <section class="mb-6">
+      <h2 class="text-lg font-medium mb-3">BTC Structure &amp; On-Chain</h2>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 card rounded-lg p-4">
+          <canvas id="priceChart" height="140"></canvas>
+        </div>
+        <div class="card rounded-lg p-4 overflow-x-auto">
+          <table class="w-full text-sm tabular">
+            <thead>
+              <tr class="text-gray-400 text-left">
+                <th class="pb-2 font-normal">Level</th>
+                <th class="pb-2 font-normal text-right">% vs Close</th>
+                <th class="pb-2 font-normal text-right">Pos</th>
+              </tr>
+            </thead>
+            <tbody id="ma-matrix"></tbody>
+          </table>
+          <div class="mt-4 text-sm">
+            <div class="text-gray-400 text-xs uppercase tracking-wide">SOPR</div>
+            <div id="sopr-value" class="text-lg font-semibold tabular">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P2V -->
+    <section class="mb-6">
+      <h2 class="text-lg font-medium mb-3">Plan C P2V</h2>
+      <div class="card rounded-lg p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm text-gray-400">Percentile</span>
+          <span id="p2v-pct" class="tabular font-medium">—</span>
+        </div>
+        <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+          <div id="p2v-bar" class="h-full bg-orange-500" style="width: 0%"></div>
+        </div>
+        <div id="p2v-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- Treasuries -->
+    <section class="mb-6">
+      <h2 class="text-lg font-medium mb-3">Bitcoin Treasury Companies</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="card rounded-lg p-4" id="mstr-card"></div>
+        <div class="card rounded-lg p-4" id="swc-card"></div>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section>
+      <h2 class="text-lg font-medium mb-3">History</h2>
+      <div class="card rounded-lg overflow-x-auto">
+        <table class="w-full text-sm tabular">
+          <thead class="text-gray-400 text-left">
+            <tr>
+              <th class="p-3 font-normal">Date</th>
+              <th class="p-3 font-normal text-right">Weekly Close</th>
+              <th class="p-3 font-normal text-right">P2V %</th>
+              <th class="p-3 font-normal text-right">vs 200W</th>
+              <th class="p-3 font-normal text-right">MSTR mNAV</th>
+              <th class="p-3 font-normal text-right">SWC mNAV</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // In production this becomes: fetch('/data.json').then(r => r.json()).then(init);
+    const data = {
+      "meta": {
+        "lastUpdated": "2026-12-21",
+        "weeklyCloseDate": "2026-12-20",
+        "disclaimer": "Personal BTC cycle judgment log — not financial advice.",
+        "dataQualityWarnings": []
+      },
+      "btc": {
+        "spotUsd": 44935,
+        "weeklyCloseUsd": 46440,
+        "weeklyCloseNote": "",
+        "mas": [
+          { "name": "20W EMA", "source": "CoinLore weekly", "level": 66179, "position": "below", "pctVsClose": -29.8 },
+          { "name": "50W SMA", "source": "LookIntoBitcoin", "level": 58200, "position": "below", "pctVsClose": -20.2 },
+          { "name": "100W SMA", "source": "LookIntoBitcoin", "level": 45100, "position": "above", "pctVsClose": 2.9 },
+          { "name": "200W SMA", "source": "LookIntoBitcoin", "level": 31200, "position": "above", "pctVsClose": 48.8 }
+        ],
+        "onChain": {
+          "sthRealized": { "level": 52000, "position": "below", "pctVsClose": -10.7 },
+          "realizedPrice": { "level": 38500, "position": "above", "pctVsClose": 20.6 },
+          "sopr": 0.98,
+          "soprVs1": "below"
+        }
+      },
+      "p2v": {
+        "percentile": 0.105,
+        "price": 98000,
+        "priceOverA": 0.46,
+        "drawdownFromAthPct": -64.5,
+        "halfAgeAverageA": 212000,
+        "hoursRankedLower": 132,
+        "totalPriorHours": 125723,
+        "dataSource": "Bitstamp hourly",
+        "calculationTimestamp": null
+      },
+      "treasuries": {
+        "mstr": {
+          "priceUsd": 128.4,
+          "mnav": 1.18,
+          "mnav4w": "up 0.04",
+          "mnav8w": "down 0.12",
+          "btcPerShare": 0.00218,
+          "btcPerShare4w": "up 0.00004",
+          "btcPerShare8w": "up 0.00009"
+        },
+        "swc": {
+          "priceGbp": 42.5,
+          "mnav": 1.05,
+          "mnav4w": "flat",
+          "mnav8w": "up 0.03",
+          "btcPerShare": 0.00142,
+          "btcPerShare4w": "up 0.00002",
+          "btcPerShare8w": "up 0.00005"
+        },
+        "issuanceNote": ""
+      },
+      "history": [
+        { "date": "2026-12-21", "weeklyCloseUsd": 46440, "spotUsd": 44935, "p2vPercentile": 0.105, "ma20w": 66179, "ma50w": 58200, "ma100w": 45100, "ma200w": 31200, "vs200wPct": 48.8, "sthRealized": 52000, "realizedPrice": 38500, "sopr": 0.98, "mstrMnav": 1.18, "mstrBtcPerShare": 0.00218, "swcMnav": 1.05, "swcBtcPerShare": 0.00142 },
+        { "date": "2026-12-14", "weeklyCloseUsd": 48200, "spotUsd": 47100, "p2vPercentile": 0.18, "ma20w": 65500, "ma50w": 57800, "ma100w": 44800, "ma200w": 30800, "vs200wPct": 56.5, "sthRealized": 51500, "realizedPrice": 38200, "sopr": 1.01, "mstrMnav": 1.14, "mstrBtcPerShare": 0.00214, "swcMnav": 1.05, "swcBtcPerShare": 0.00140 }
+      ]
+    };
+
+    function fmt(n, digits = 0) {
+      if (n == null) return "—";
+      return n.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+    }
+    function fmtPct(n) {
+      if (n == null) return "—";
+      return (n >= 0 ? "+" : "") + n.toFixed(1) + "%";
+    }
+    function posPill(pos) {
+      if (!pos) return "";
+      const color = pos === "above" ? "text-emerald-400" : "text-amber-400";
+      return `<span class="${color} text-xs">${pos}</span>`;
+    }
+
+    // Populate
+    document.getElementById("last-updated").textContent = `Last updated: ${data.meta.lastUpdated} (weekly close ${data.meta.weeklyCloseDate})`;
+    document.getElementById("kpi-close").textContent = "$" + fmt(data.btc.weeklyCloseUsd);
+    document.getElementById("kpi-p2v").textContent = data.p2v.percentile != null ? data.p2v.percentile.toFixed(3) + "%" : "—";
+    const w200 = data.btc.mas.find(m => m.name === "200W SMA");
+    document.getElementById("kpi-200w").textContent = w200 ? fmtPct(w200.pctVsClose) : "—";
+    document.getElementById("kpi-realized").textContent = fmtPct(data.btc.onChain.realizedPrice.pctVsClose);
+
+    // MA matrix
+    const matrix = document.getElementById("ma-matrix");
+    data.btc.mas.forEach(m => {
+      matrix.innerHTML += `<tr class="border-t border-gray-800">
+        <td class="py-1.5">${m.name}</td>
+        <td class="py-1.5 text-right">${fmtPct(m.pctVsClose)}</td>
+        <td class="py-1.5 text-right">${posPill(m.position)}</td>
+      </tr>`;
+    });
+    document.getElementById("sopr-value").textContent = data.btc.onChain.sopr != null ? data.btc.onChain.sopr.toFixed(2) : "—";
+
+    // P2V
+    const pct = data.p2v.percentile || 0;
+    document.getElementById("p2v-pct").textContent = pct.toFixed(3) + "%";
+    document.getElementById("p2v-bar").style.width = Math.min(pct, 100) + "%";
+    document.getElementById("p2v-stats").innerHTML = `
+      <div><div class="text-gray-400 text-xs">Price / A</div><div class="tabular">${data.p2v.priceOverA ?? "—"}</div></div>
+      <div><div class="text-gray-400 text-xs">Drawdown ATH</div><div class="tabular">${fmtPct(data.p2v.drawdownFromAthPct)}</div></div>
+      <div><div class="text-gray-400 text-xs">Half-age avg</div><div class="tabular">${fmt(data.p2v.halfAgeAverageA)}</div></div>
+      <div><div class="text-gray-400 text-xs">Hours lower</div><div class="tabular">${fmt(data.p2v.hoursRankedLower)}</div></div>
+    `;
+
+    // Treasuries
+    function treasuryCard(t, label, priceKey) {
+      return `
+        <div class="text-sm font-medium mb-2">${label}</div>
+        <div class="text-2xl font-semibold tabular">${t[priceKey] != null ? (priceKey.includes("Gbp") ? "£" : "$") + fmt(t[priceKey], 2) : "—"}</div>
+        <div class="mt-3 grid grid-cols-2 gap-2 text-sm">
+          <div><div class="text-gray-400 text-xs">mNAV</div><div class="tabular">${t.mnav ?? "—"} <span class="text-xs text-gray-500">${t.mnav4w || ""}</span></div></div>
+          <div><div class="text-gray-400 text-xs">BTC / share</div><div class="tabular">${t.btcPerShare ?? "—"} <span class="text-xs text-gray-500">${t.btcPerShare4w || ""}</span></div></div>
+        </div>
+      `;
+    }
+    document.getElementById("mstr-card").innerHTML = treasuryCard(data.treasuries.mstr, "Strategy (MSTR)", "priceUsd");
+    document.getElementById("swc-card").innerHTML = treasuryCard(data.treasuries.swc, "Smarter Web (SWC)", "priceGbp");
+
+    // History
+    const hist = document.getElementById("history-body");
+    [...data.history].reverse().forEach(h => {
+      hist.innerHTML += `<tr class="border-t border-gray-800">
+        <td class="p-3">${h.date}</td>
+        <td class="p-3 text-right">$${fmt(h.weeklyCloseUsd)}</td>
+        <td class="p-3 text-right">${h.p2vPercentile != null ? h.p2vPercentile.toFixed(3) + "%" : "—"}</td>
+        <td class="p-3 text-right">${fmtPct(h.vs200wPct)}</td>
+        <td class="p-3 text-right">${h.mstrMnav ?? "—"}</td>
+        <td class="p-3 text-right">${h.swcMnav ?? "—"}</td>
+      </tr>`;
+    });
+
+    // Chart (sample history prices)
+    const ctx = document.getElementById("priceChart").getContext("2d");
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: data.history.map(h => h.date).reverse(),
+        datasets: [
+          { label: "Weekly Close", data: data.history.map(h => h.weeklyCloseUsd).reverse(), borderColor: "#F7931A", tension: 0.2, pointRadius: 0 },
+          { label: "200W SMA", data: data.history.map(h => h.ma200w).reverse(), borderColor: "#6B7280", borderDash: [4,4], tension: 0.2, pointRadius: 0 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: "#9CA3AF" } } },
+        scales: {
+          x: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } },
+          y: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
