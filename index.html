@@ -45,7 +45,7 @@
 
     <!-- BTC Structure -->
     <section class="mb-6">
-      <h2 class="text-lg font-medium mb-3">BTC Structure &amp; On-Chain</h2>
+      <h2 class="text-lg font-medium mb-3">BTC Structure & On-Chain</h2>
       <div class="grid lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 card rounded-lg p-4">
           <canvas id="priceChart" height="140"></canvas>
@@ -115,69 +115,6 @@
   </div>
 
   <script>
-    // In production this becomes: fetch('/data.json').then(r => r.json()).then(init);
-    const data = {
-      "meta": {
-        "lastUpdated": "2026-12-21",
-        "weeklyCloseDate": "2026-12-20",
-        "disclaimer": "Personal BTC cycle judgment log — not financial advice.",
-        "dataQualityWarnings": []
-      },
-      "btc": {
-        "spotUsd": 44935,
-        "weeklyCloseUsd": 46440,
-        "weeklyCloseNote": "",
-        "mas": [
-          { "name": "20W EMA", "source": "CoinLore weekly", "level": 66179, "position": "below", "pctVsClose": -29.8 },
-          { "name": "50W SMA", "source": "LookIntoBitcoin", "level": 58200, "position": "below", "pctVsClose": -20.2 },
-          { "name": "100W SMA", "source": "LookIntoBitcoin", "level": 45100, "position": "above", "pctVsClose": 2.9 },
-          { "name": "200W SMA", "source": "LookIntoBitcoin", "level": 31200, "position": "above", "pctVsClose": 48.8 }
-        ],
-        "onChain": {
-          "sthRealized": { "level": 52000, "position": "below", "pctVsClose": -10.7 },
-          "realizedPrice": { "level": 38500, "position": "above", "pctVsClose": 20.6 },
-          "sopr": 0.98,
-          "soprVs1": "below"
-        }
-      },
-      "p2v": {
-        "percentile": 0.105,
-        "price": 98000,
-        "priceOverA": 0.46,
-        "drawdownFromAthPct": -64.5,
-        "halfAgeAverageA": 212000,
-        "hoursRankedLower": 132,
-        "totalPriorHours": 125723,
-        "dataSource": "Bitstamp hourly",
-        "calculationTimestamp": null
-      },
-      "treasuries": {
-        "mstr": {
-          "priceUsd": 128.4,
-          "mnav": 1.18,
-          "mnav4w": "up 0.04",
-          "mnav8w": "down 0.12",
-          "btcPerShare": 0.00218,
-          "btcPerShare4w": "up 0.00004",
-          "btcPerShare8w": "up 0.00009"
-        },
-        "swc": {
-          "priceGbp": 42.5,
-          "mnav": 1.05,
-          "mnav4w": "flat",
-          "mnav8w": "up 0.03",
-          "btcPerShare": 0.00142,
-          "btcPerShare4w": "up 0.00002",
-          "btcPerShare8w": "up 0.00005"
-        },
-        "issuanceNote": ""
-      },
-      "history": [
-        { "date": "2026-12-21", "weeklyCloseUsd": 46440, "spotUsd": 44935, "p2vPercentile": 0.105, "ma20w": 66179, "ma50w": 58200, "ma100w": 45100, "ma200w": 31200, "vs200wPct": 48.8, "sthRealized": 52000, "realizedPrice": 38500, "sopr": 0.98, "mstrMnav": 1.18, "mstrBtcPerShare": 0.00218, "swcMnav": 1.05, "swcBtcPerShare": 0.00142 },
-        { "date": "2026-12-14", "weeklyCloseUsd": 48200, "spotUsd": 47100, "p2vPercentile": 0.18, "ma20w": 65500, "ma50w": 57800, "ma100w": 44800, "ma200w": 30800, "vs200wPct": 56.5, "sthRealized": 51500, "realizedPrice": 38200, "sopr": 1.01, "mstrMnav": 1.14, "mstrBtcPerShare": 0.00214, "swcMnav": 1.05, "swcBtcPerShare": 0.00140 }
-      ]
-    };
-
     function fmt(n, digits = 0) {
       if (n == null) return "—";
       return n.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
@@ -186,89 +123,107 @@
       if (n == null) return "—";
       return (n >= 0 ? "+" : "") + n.toFixed(1) + "%";
     }
+    function fmtBps(n) {
+      if (n == null) return "—";
+      return n.toFixed(8).replace(/0+$/, "").replace(/\.$/, "");
+    }
     function posPill(pos) {
       if (!pos) return "";
       const color = pos === "above" ? "text-emerald-400" : "text-amber-400";
       return `<span class="${color} text-xs">${pos}</span>`;
     }
 
-    // Populate
-    document.getElementById("last-updated").textContent = `Last updated: ${data.meta.lastUpdated} (weekly close ${data.meta.weeklyCloseDate})`;
-    document.getElementById("kpi-close").textContent = "$" + fmt(data.btc.weeklyCloseUsd);
-    document.getElementById("kpi-p2v").textContent = data.p2v.percentile != null ? data.p2v.percentile.toFixed(3) + "%" : "—";
-    const w200 = data.btc.mas.find(m => m.name === "200W SMA");
-    document.getElementById("kpi-200w").textContent = w200 ? fmtPct(w200.pctVsClose) : "—";
-    document.getElementById("kpi-realized").textContent = fmtPct(data.btc.onChain.realizedPrice.pctVsClose);
+    function init(data) {
+      // Populate
+      document.getElementById("last-updated").textContent = `Last updated: ${data.meta.lastUpdated} (weekly close ${data.meta.weeklyCloseDate})`;
+      document.getElementById("kpi-close").textContent = "$" + fmt(data.btc.weeklyCloseUsd);
+      document.getElementById("kpi-p2v").textContent = data.p2v.percentile != null ? data.p2v.percentile.toFixed(3) + "%" : "—";
+      const w200 = data.btc.mas.find(m => m.name === "200W SMA");
+      document.getElementById("kpi-200w").textContent = w200 ? fmtPct(w200.pctVsClose) : "—";
+      document.getElementById("kpi-realized").textContent = fmtPct(data.btc.onChain.realizedPrice.pctVsClose);
 
-    // MA matrix
-    const matrix = document.getElementById("ma-matrix");
-    data.btc.mas.forEach(m => {
-      matrix.innerHTML += `<tr class="border-t border-gray-800">
-        <td class="py-1.5">${m.name}</td>
-        <td class="py-1.5 text-right">${fmtPct(m.pctVsClose)}</td>
-        <td class="py-1.5 text-right">${posPill(m.position)}</td>
-      </tr>`;
-    });
-    document.getElementById("sopr-value").textContent = data.btc.onChain.sopr != null ? data.btc.onChain.sopr.toFixed(2) : "—";
+      // MA matrix
+      const matrix = document.getElementById("ma-matrix");
+      matrix.innerHTML = "";
+      data.btc.mas.forEach(m => {
+        matrix.innerHTML += `<tr class="border-t border-gray-800">
+          <td class="py-1.5">${m.name}</td>
+          <td class="py-1.5 text-right">${fmtPct(m.pctVsClose)}</td>
+          <td class="py-1.5 text-right">${posPill(m.position)}</td>
+        </tr>`;
+      });
+      document.getElementById("sopr-value").textContent = data.btc.onChain.sopr != null ? data.btc.onChain.sopr.toFixed(3) : "—";
 
-    // P2V
-    const pct = data.p2v.percentile || 0;
-    document.getElementById("p2v-pct").textContent = pct.toFixed(3) + "%";
-    document.getElementById("p2v-bar").style.width = Math.min(pct, 100) + "%";
-    document.getElementById("p2v-stats").innerHTML = `
-      <div><div class="text-gray-400 text-xs">Price / A</div><div class="tabular">${data.p2v.priceOverA ?? "—"}</div></div>
-      <div><div class="text-gray-400 text-xs">Drawdown ATH</div><div class="tabular">${fmtPct(data.p2v.drawdownFromAthPct)}</div></div>
-      <div><div class="text-gray-400 text-xs">Half-age avg</div><div class="tabular">${fmt(data.p2v.halfAgeAverageA)}</div></div>
-      <div><div class="text-gray-400 text-xs">Hours lower</div><div class="tabular">${fmt(data.p2v.hoursRankedLower)}</div></div>
-    `;
-
-    // Treasuries
-    function treasuryCard(t, label, priceKey) {
-      return `
-        <div class="text-sm font-medium mb-2">${label}</div>
-        <div class="text-2xl font-semibold tabular">${t[priceKey] != null ? (priceKey.includes("Gbp") ? "£" : "$") + fmt(t[priceKey], 2) : "—"}</div>
-        <div class="mt-3 grid grid-cols-2 gap-2 text-sm">
-          <div><div class="text-gray-400 text-xs">mNAV</div><div class="tabular">${t.mnav ?? "—"} <span class="text-xs text-gray-500">${t.mnav4w || ""}</span></div></div>
-          <div><div class="text-gray-400 text-xs">BTC / share</div><div class="tabular">${t.btcPerShare ?? "—"} <span class="text-xs text-gray-500">${t.btcPerShare4w || ""}</span></div></div>
-        </div>
+      // P2V
+      const pct = data.p2v.percentile;
+      document.getElementById("p2v-pct").textContent = pct != null ? pct.toFixed(3) + "%" : "—";
+      document.getElementById("p2v-bar").style.width = (pct != null ? Math.min(pct, 100) : 0) + "%";
+      document.getElementById("p2v-stats").innerHTML = `
+        <div><div class="text-gray-400 text-xs">Price / A</div><div class="tabular">${data.p2v.priceOverA ?? "—"}</div></div>
+        <div><div class="text-gray-400 text-xs">Drawdown ATH</div><div class="tabular">${fmtPct(data.p2v.drawdownFromAthPct)}</div></div>
+        <div><div class="text-gray-400 text-xs">Half-age avg</div><div class="tabular">${data.p2v.halfAgeAverageA != null ? "$" + fmt(data.p2v.halfAgeAverageA) : "—"}</div></div>
+        <div><div class="text-gray-400 text-xs">Hours lower</div><div class="tabular">${fmt(data.p2v.hoursRankedLower)}</div></div>
       `;
-    }
-    document.getElementById("mstr-card").innerHTML = treasuryCard(data.treasuries.mstr, "Strategy (MSTR)", "priceUsd");
-    document.getElementById("swc-card").innerHTML = treasuryCard(data.treasuries.swc, "Smarter Web (SWC)", "priceGbp");
 
-    // History
-    const hist = document.getElementById("history-body");
-    [...data.history].reverse().forEach(h => {
-      hist.innerHTML += `<tr class="border-t border-gray-800">
-        <td class="p-3">${h.date}</td>
-        <td class="p-3 text-right">$${fmt(h.weeklyCloseUsd)}</td>
-        <td class="p-3 text-right">${h.p2vPercentile != null ? h.p2vPercentile.toFixed(3) + "%" : "—"}</td>
-        <td class="p-3 text-right">${fmtPct(h.vs200wPct)}</td>
-        <td class="p-3 text-right">${h.mstrMnav ?? "—"}</td>
-        <td class="p-3 text-right">${h.swcMnav ?? "—"}</td>
-      </tr>`;
-    });
-
-    // Chart (sample history prices)
-    const ctx = document.getElementById("priceChart").getContext("2d");
-    new Chart(ctx, {
-      type: "line",
-      data: {
-        labels: data.history.map(h => h.date).reverse(),
-        datasets: [
-          { label: "Weekly Close", data: data.history.map(h => h.weeklyCloseUsd).reverse(), borderColor: "#F7931A", tension: 0.2, pointRadius: 0 },
-          { label: "200W SMA", data: data.history.map(h => h.ma200w).reverse(), borderColor: "#6B7280", borderDash: [4,4], tension: 0.2, pointRadius: 0 }
-        ]
-      },
-      options: {
-        responsive: true,
-        plugins: { legend: { labels: { color: "#9CA3AF" } } },
-        scales: {
-          x: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } },
-          y: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } }
-        }
+      // Treasuries
+      function treasuryCard(t, label, priceKey) {
+        return `
+          <div class="text-sm font-medium mb-2">${label}</div>
+          <div class="text-2xl font-semibold tabular">${t[priceKey] != null ? (priceKey.includes("Gbp") ? "£" : "$") + fmt(t[priceKey], 2) : "—"}</div>
+          <div class="mt-3 grid grid-cols-2 gap-2 text-sm">
+            <div><div class="text-gray-400 text-xs">mNAV</div><div class="tabular">${t.mnav ?? "—"} <span class="text-xs text-gray-500">${t.mnav4w || ""}</span></div></div>
+            <div><div class="text-gray-400 text-xs">BTC / share</div><div class="tabular">${fmtBps(t.btcPerShare)} <span class="text-xs text-gray-500">${t.btcPerShare4w || ""}</span></div></div>
+          </div>
+        `;
       }
-    });
+      document.getElementById("mstr-card").innerHTML = treasuryCard(data.treasuries.mstr, "Strategy (MSTR)", "priceUsd");
+      document.getElementById("swc-card").innerHTML = treasuryCard(data.treasuries.swc, "Smarter Web (SWC)", "priceGbp");
+
+      // History (newest first in table)
+      const hist = document.getElementById("history-body");
+      hist.innerHTML = "";
+      [...data.history].reverse().forEach(h => {
+        hist.innerHTML += `<tr class="border-t border-gray-800">
+          <td class="p-3">${h.date}</td>
+          <td class="p-3 text-right">$${fmt(h.weeklyCloseUsd)}</td>
+          <td class="p-3 text-right">${h.p2vPercentile != null ? h.p2vPercentile.toFixed(3) + "%" : "—"}</td>
+          <td class="p-3 text-right">${fmtPct(h.vs200wPct)}</td>
+          <td class="p-3 text-right">${h.mstrMnav ?? "—"}</td>
+          <td class="p-3 text-right">${h.swcMnav ?? "—"}</td>
+        </tr>`;
+      });
+
+      // Chart (ascending chronological order)
+      const ctx = document.getElementById("priceChart").getContext("2d");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: data.history.map(h => h.date),
+          datasets: [
+            { label: "Weekly Close", data: data.history.map(h => h.weeklyCloseUsd), borderColor: "#F7931A", tension: 0.2, pointRadius: 0 },
+            { label: "200W SMA", data: data.history.map(h => h.ma200w), borderColor: "#6B7280", borderDash: [4,4], tension: 0.2, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: "#9CA3AF" } } },
+          scales: {
+            x: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } },
+            y: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } }
+          }
+        }
+      });
+    }
+
+    fetch("/data.json", { cache: "no-store" })
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(init)
+      .catch(err => {
+        document.getElementById("last-updated").textContent = `Failed to load data.json (${err.message})`;
+      });
   </script>
 </body>
 </html>
