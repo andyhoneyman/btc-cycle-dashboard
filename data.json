@@ -1,90 +1,90 @@
 {
   "meta": {
-    "lastUpdated": "2026-12-21",
-    "weeklyCloseDate": "2026-12-20",
+    "lastUpdated": "2026-12-28",
+    "weeklyCloseDate": "2026-12-27",
     "disclaimer": "Personal BTC cycle judgment log \u2014 not financial advice.",
     "dataQualityWarnings": []
   },
   "btc": {
-    "spotUsd": 44935.0,
-    "weeklyCloseUsd": 46440.0,
-    "weeklyCloseNote": "Last completed weekly close Sun 20 Dec ~46440 (Binance / CoinLore ~46439). Spot ~44935 on 21 Dec (CoinLore). 20W EMA ~66179 (from weekly TA; LIB has no 20W chart). 50W / 100W / 200W SMA LookIntoBitcoin (Plotly). STH RP / realized / SOPR from LookIntoBitcoin (Plotly; SOPR stored as 1+chart print 0.027). % distances use last weekly close vs labelled levels",
+    "spotUsd": 48479.0,
+    "weeklyCloseUsd": 49282.0,
+    "weeklyCloseNote": "Last completed weekly close Sun 27 Dec ~49282 (Binance BTCUSDT daily close 49282.20). Spot ~48479 on 28 Dec (CoinLore). 20W EMA 64500 (CoinLore weekly; LIB has no 20W chart). 50W / 100W / 200W SMA LookIntoBitcoin (Plotly). STH RP / realized / SOPR from LookIntoBitcoin (Plotly; SOPR stored as 1+chart print -0.004). % distances use last weekly close vs labelled levels.",
     "mas": [
       {
         "name": "20W EMA",
         "source": "CoinLore weekly",
-        "level": 66179.0,
+        "level": 64500.0,
         "position": "below",
-        "pctVsClose": -29.8
+        "pctVsClose": -23.6
       },
       {
         "name": "50W SMA",
         "source": "LookIntoBitcoin",
-        "level": 71901.0,
+        "level": 71023.0,
         "position": "below",
-        "pctVsClose": -35.4
+        "pctVsClose": -30.6
       },
       {
         "name": "100W SMA",
         "source": "LookIntoBitcoin",
-        "level": 86821.0,
+        "level": 86261.0,
         "position": "below",
-        "pctVsClose": -46.5
+        "pctVsClose": -42.9
       },
       {
         "name": "200W SMA",
         "source": "LookIntoBitcoin",
-        "level": 68708.0,
+        "level": 68830.0,
         "position": "below",
-        "pctVsClose": -32.4
+        "pctVsClose": -28.4
       }
     ],
     "onChain": {
       "sthRealized": {
-        "level": 57945.0,
+        "level": 57086.0,
         "position": "below",
-        "pctVsClose": -19.9
+        "pctVsClose": -13.7
       },
       "realizedPrice": {
-        "level": 49893.0,
+        "level": 49505.0,
         "position": "below",
-        "pctVsClose": -6.9
+        "pctVsClose": -0.5
       },
-      "sopr": 1.027,
-      "soprVs1": "above"
+      "sopr": 0.996,
+      "soprVs1": "below"
     }
   },
   "p2v": {
-    "percentile": 0.105,
-    "price": 45118.69,
-    "priceOverA": 1.3651,
-    "drawdownFromAthPct": -64.22,
-    "halfAgeAverageA": 33051.66,
-    "hoursRankedLower": 132,
-    "totalPriorHours": 125723,
+    "percentile": 1.5617,
+    "price": 48105.9,
+    "priceOverA": 1.4531,
+    "drawdownFromAthPct": -61.85,
+    "halfAgeAverageA": 33104.79,
+    "hoursRankedLower": 1966,
+    "totalPriorHours": 125891,
     "dataSource": "Bitstamp hourly",
-    "calculationTimestamp": "2026-12-21T12:00:44Z"
+    "calculationTimestamp": "2026-12-28T12:00:41Z"
   },
   "treasuries": {
     "mstr": {
-      "priceUsd": 58.94,
-      "mnav": 1.09,
-      "mnav4w": "up 0.06 (vs 1.03 on 2026-11-23)",
-      "mnav8w": "down 0.10 (vs 1.19 on 2026-10-26)",
-      "btcPerShare": 0.00178,
-      "btcPerShare4w": "down 0.000074 (vs 0.001854 on 2026-11-23)",
-      "btcPerShare8w": "down 0.000098 (vs 0.001878 on 2026-10-26)"
+      "priceUsd": 63.1,
+      "mnav": 1.06,
+      "mnav4w": "up 0.03 (vs 1.03 on 2026-11-30)",
+      "mnav8w": "down 0.09 (vs 1.15 on 2026-11-02)",
+      "btcPerShare": 0.001762,
+      "btcPerShare4w": "down 0.000094 (vs 0.001856 on 2026-11-30)",
+      "btcPerShare8w": "down 0.000112 (vs 0.001874 on 2026-11-02)"
     },
     "swc": {
-      "priceGbp": 0.19,
-      "mnav": 0.98,
-      "mnav4w": "down 0.18 (vs 1.16 on 2026-11-23)",
-      "mnav8w": "down 0.26 (vs 1.24 on 2026-10-26)",
-      "btcPerShare": 5.52e-06,
-      "btcPerShare4w": "down 0.00000231 (vs 0.00000783 on 2026-11-23)",
-      "btcPerShare8w": "down 0.00000216 (vs 0.00000768 on 2026-10-26)"
+      "priceGbp": 0.2,
+      "mnav": 0.95,
+      "mnav4w": "down 0.15 (vs 1.10 on 2026-11-30)",
+      "mnav8w": "down 0.10 (vs 1.05 on 2026-11-02)",
+      "btcPerShare": 5.53e-06,
+      "btcPerShare4w": "down 0.00000230 (vs 0.00000783 on 2026-11-30)",
+      "btcPerShare8w": "down 0.00000215 (vs 0.00000768 on 2026-11-02)"
     },
-    "issuanceNote": "Strategy 8-K 21 Dec (period 14-20 Dec): ATM sold 10933462 MSTR for $629.5m net; +1500 BTC ($68.3m, ~$45551) to 855000 BTC; STRC repurchase 3530104 sh for $328.3m; USD Reserve $3.66b / USD Cash $1.08b as of 20 Dec. SWC: 15 Dec RNS PDMR/Director Dealing; 15 Dec RNS MORE Weekly Dividend Preferred Dividend Rate 12%; 21 Dec RNS Launch of Bitcoin Accumulation Programme. Holdings 2109.30 BTC. MORE preferred listed (LSE)."
+    "issuanceNote": "Strategy 8-K 28 Dec (period 21-27 Dec): ATM sold 4870765 MSTR for $300.0m net; no BTC purchases or sales, holdings 855000 BTC; STRC repurchase 2477886 sh for $242.6m; USD Reserve $3.64b / USD Cash $1.14b as of 27 Dec. SWC: 22 Dec RNS MORE Weekly Dividend Preferred Dividend Rate 12% (GBP 0.2301 per preferred share for week ending 25 Dec); 24 Dec RNS Bitcoin Purchase and ATM Update (+11.41 BTC for GBP 412,793, holdings 2120.72 BTC; ATM sold 1251190 ordinary shares for GBP 254,217 gross / GBP 249,768 net; 0 preferred shares sold)."
   },
   "history": [
     {
@@ -338,6 +338,24 @@
       "mstrBtcPerShare": 0.00178,
       "swcMnav": 0.98,
       "swcBtcPerShare": 5.52e-06
+    },
+    {
+      "date": "2026-12-28",
+      "weeklyCloseUsd": 49282.0,
+      "spotUsd": 48479.0,
+      "p2vPercentile": 1.5617,
+      "ma20w": 64500.0,
+      "ma50w": 71023.0,
+      "ma100w": 86261.0,
+      "ma200w": 68830.0,
+      "vs200wPct": -28.4,
+      "sthRealized": 57086.0,
+      "realizedPrice": 49505.0,
+      "sopr": 0.996,
+      "mstrMnav": 1.06,
+      "mstrBtcPerShare": 0.001762,
+      "swcMnav": 0.95,
+      "swcBtcPerShare": 5.53e-06
     }
   ]
 }
