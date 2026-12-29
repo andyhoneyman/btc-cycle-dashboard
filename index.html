@@ -169,9 +169,9 @@
       if (n == null) return "—";
       return (n >= 0 ? "+" : "") + n.toFixed(1) + "%";
     }
-    function fmtBps(n) {
+    function fmtSats(n) {
       if (n == null) return "—";
-      return n.toFixed(8).replace(/0+$/, "").replace(/\.$/, "");
+      return Math.round(n * 100000000).toLocaleString();
     }
     function posPill(pos) {
       if (!pos) return "";
@@ -222,12 +222,13 @@
       `;
 
       function treasuryCard(t, label, priceKey) {
+        const sats = t.btcPerShare != null ? Math.round(t.btcPerShare * 100000000) : null;
         return `
           <div class="text-sm font-medium mb-2">${label}</div>
           <div class="text-2xl font-semibold tabular">${t[priceKey] != null ? (priceKey.includes("Gbp") ? "£" : "$") + fmt(t[priceKey], 2) : "—"}</div>
           <div class="mt-3 grid grid-cols-2 gap-2 text-sm">
             <div><div class="text-gray-400 text-xs">mNAV</div><div class="tabular">${t.mnav ?? "—"} <span class="text-xs text-gray-500">${t.mnav4w || ""}</span></div></div>
-            <div><div class="text-gray-400 text-xs">BTC / share</div><div class="tabular">${fmtBps(t.btcPerShare)} <span class="text-xs text-gray-500">${t.btcPerShare4w || ""}</span></div></div>
+            <div><div class="text-gray-400 text-xs">sats / share</div><div class="tabular">${sats != null ? sats.toLocaleString() : "—"} <span class="text-xs text-gray-500">${t.btcPerShare4w || ""}</span></div></div>
           </div>
         `;
       }
@@ -305,7 +306,7 @@
         });
       });
 
-      // MSTR Chart
+      // MSTR Chart (sats)
       const mstrCtx = document.getElementById("mstrChart").getContext("2d");
       new Chart(mstrCtx, {
         type: "line",
@@ -313,7 +314,7 @@
           labels: data.history.map(h => h.date),
           datasets: [
             { label: "mNAV", data: data.history.map(h => h.mstrMnav), borderColor: "#F7931A", yAxisID: "y", tension: 0.2, pointRadius: 0 },
-            { label: "BTC/share", data: data.history.map(h => h.mstrBtcPerShare), borderColor: "#60A5FA", yAxisID: "y1", tension: 0.2, pointRadius: 0 }
+            { label: "sats/share", data: data.history.map(h => h.mstrBtcPerShare != null ? h.mstrBtcPerShare * 100000000 : null), borderColor: "#60A5FA", yAxisID: "y1", tension: 0.2, pointRadius: 0 }
           ]
         },
         options: {
@@ -328,16 +329,16 @@
               position: "right",
               ticks: {
                 color: "#6B7280",
-                callback: function(value) { return value.toFixed(6); }
+                callback: function(value) { return Math.round(value).toLocaleString(); }
               },
               grid: { drawOnChartArea: false },
-              title: { display: true, text: "BTC/share", color: "#9CA3AF" }
+              title: { display: true, text: "sats/share", color: "#9CA3AF" }
             }
           }
         }
       });
 
-      // SWC Chart
+      // SWC Chart (sats)
       const swcCtx = document.getElementById("swcChart").getContext("2d");
       new Chart(swcCtx, {
         type: "line",
@@ -345,7 +346,7 @@
           labels: data.history.map(h => h.date),
           datasets: [
             { label: "mNAV", data: data.history.map(h => h.swcMnav), borderColor: "#34D399", yAxisID: "y", tension: 0.2, pointRadius: 0 },
-            { label: "BTC/share", data: data.history.map(h => h.swcBtcPerShare), borderColor: "#A78BFA", yAxisID: "y1", tension: 0.2, pointRadius: 0 }
+            { label: "sats/share", data: data.history.map(h => h.swcBtcPerShare != null ? h.swcBtcPerShare * 100000000 : null), borderColor: "#A78BFA", yAxisID: "y1", tension: 0.2, pointRadius: 0 }
           ]
         },
         options: {
@@ -360,10 +361,10 @@
               position: "right",
               ticks: {
                 color: "#6B7280",
-                callback: function(value) { return value.toFixed(8); }
+                callback: function(value) { return Math.round(value).toLocaleString(); }
               },
               grid: { drawOnChartArea: false },
-              title: { display: true, text: "BTC/share", color: "#9CA3AF" }
+              title: { display: true, text: "sats/share", color: "#9CA3AF" }
             }
           }
         }
