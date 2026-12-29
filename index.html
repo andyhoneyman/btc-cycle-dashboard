@@ -10,9 +10,9 @@
     body { background-color: #0B0F14; color: #E5E7EB; }
     .card { background-color: #121821; border: 1px solid #1F2937; }
     .tabular { font-variant-numeric: tabular-nums; }
-    .ma-row, .treasury-row { cursor: pointer; }
-    .ma-row:hover, .treasury-row:hover { background-color: #1a2230; }
-    .ma-row.off, .treasury-row.off { opacity: 0.45; }
+    .ma-row { cursor: pointer; }
+    .ma-row:hover { background-color: #1a2230; }
+    .ma-row.off { opacity: 0.45; }
     .hist-row-extra { display: none; }
     .hist-row-extra.show { display: table-row; }
   </style>
@@ -99,12 +99,15 @@
         <div class="card rounded-lg p-4" id="mstr-card"></div>
         <div class="card rounded-lg p-4" id="swc-card"></div>
       </div>
-      <div class="card rounded-lg p-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-          <h3 class="text-sm font-medium">Treasury Premia & BTC/Share</h3>
-          <div id="treasury-selectors" class="flex gap-3 text-sm"></div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="card rounded-lg p-4">
+          <h3 class="text-sm font-medium mb-2">Strategy (MSTR)</h3>
+          <canvas id="mstrChart" height="140"></canvas>
         </div>
-        <canvas id="treasuryChart" height="120"></canvas>
+        <div class="card rounded-lg p-4">
+          <h3 class="text-sm font-medium mb-2">Smarter Web (SWC)</h3>
+          <canvas id="swcChart" height="140"></canvas>
+        </div>
       </div>
     </section>
 
@@ -177,7 +180,6 @@
     }
 
     let chart;
-    let treasuryChart;
     let historyExpanded = false;
 
     function init(data) {
@@ -231,15 +233,6 @@
       }
       document.getElementById("mstr-card").innerHTML = treasuryCard(data.treasuries.mstr, "Strategy (MSTR)", "priceUsd");
       document.getElementById("swc-card").innerHTML = treasuryCard(data.treasuries.swc, "Smarter Web (SWC)", "priceGbp");
-
-      // Treasury selectors
-      const treasurySelectors = document.getElementById("treasury-selectors");
-      const mstrPrice = data.treasuries.mstr.priceUsd != null ? "$" + fmt(data.treasuries.mstr.priceUsd, 2) : "—";
-      const swcPrice = data.treasuries.swc.priceGbp != null ? "£" + fmt(data.treasuries.swc.priceGbp, 2) : "—";
-      treasurySelectors.innerHTML = `
-        <div class="treasury-row px-3 py-1 rounded border border-gray-700" data-company="MSTR">MSTR ${mstrPrice}</div>
-        <div class="treasury-row px-3 py-1 rounded border border-gray-700" data-company="SWC">SWC ${swcPrice}</div>
-      `;
 
       // History with expandable rows
       const hist = document.getElementById("history-body");
@@ -312,18 +305,17 @@
         });
       });
 
-      // Treasury Chart
-      const tctx = document.getElementById("treasuryChart").getContext("2d");
-      const treasuryDatasets = [
-        { label: "MSTR mNAV", data: data.history.map(h => h.mstrMnav), borderColor: "#F7931A", yAxisID: "y", tension: 0.2, pointRadius: 0, hidden: false },
-        { label: "MSTR BTC/share", data: data.history.map(h => h.mstrBtcPerShare), borderColor: "#60A5FA", yAxisID: "y1", tension: 0.2, pointRadius: 0, hidden: false },
-        { label: "SWC mNAV", data: data.history.map(h => h.swcMnav), borderColor: "#34D399", yAxisID: "y", tension: 0.2, pointRadius: 0, hidden: true },
-        { label: "SWC BTC/share", data: data.history.map(h => h.swcBtcPerShare), borderColor: "#A78BFA", yAxisID: "y1", tension: 0.2, pointRadius: 0, hidden: true }
-      ];
-
-      treasuryChart = new Chart(tctx, {
+      // MSTR Chart
+      const mstrCtx = document.getElementById("mstrChart").getContext("2d");
+      new Chart(mstrCtx, {
         type: "line",
-        data: { labels: data.history.map(h => h.date), datasets: treasuryDatasets },
+        data: {
+          labels: data.history.map(h => h.date),
+          datasets: [
+            { label: "mNAV", data: data.history.map(h => h.mstrMnav), borderColor: "#F7931A", yAxisID: "y", tension: 0.2, pointRadius: 0 },
+            { label: "BTC/share", data: data.history.map(h => h.mstrBtcPerShare), borderColor: "#60A5FA", yAxisID: "y1", tension: 0.2, pointRadius: 0 }
+          ]
+        },
         options: {
           responsive: true,
           plugins: { legend: { labels: { color: "#9CA3AF" } } },
@@ -335,19 +327,26 @@
         }
       });
 
-      // Toggle companies: show/hide both series for that company
-      document.querySelectorAll(".treasury-row").forEach(row => {
-        row.addEventListener("click", () => {
-          const company = row.dataset.company;
-          const isMSTR = company === "MSTR";
-          const mnavIdx = isMSTR ? 0 : 2;
-          const bpsIdx = isMSTR ? 1 : 3;
-          const currentlyHidden = treasuryChart.getDatasetMeta(mnavIdx).hidden;
-          treasuryChart.getDatasetMeta(mnavIdx).hidden = !currentlyHidden;
-          treasuryChart.getDatasetMeta(bpsIdx).hidden = !currentlyHidden;
-          row.classList.toggle("off", !currentlyHidden);
-          treasuryChart.update();
-        });
+      // SWC Chart
+      const swcCtx = document.getElementById("swcChart").getContext("2d");
+      new Chart(swcCtx, {
+        type: "line",
+        data: {
+          labels: data.history.map(h => h.date),
+          datasets: [
+            { label: "mNAV", data: data.history.map(h => h.swcMnav), borderColor: "#34D399", yAxisID: "y", tension: 0.2, pointRadius: 0 },
+            { label: "BTC/share", data: data.history.map(h => h.swcBtcPerShare), borderColor: "#A78BFA", yAxisID: "y1", tension: 0.2, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: "#9CA3AF" } } },
+          scales: {
+            x: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } },
+            y: { type: "linear", display: true, position: "left", ticks: { color: "#6B7280" }, grid: { color: "#1F2937" }, title: { display: true, text: "mNAV", color: "#9CA3AF" } },
+            y1: { type: "linear", display: true, position: "right", ticks: { color: "#6B7280" }, grid: { drawOnChartArea: false }, title: { display: true, text: "BTC/share", color: "#9CA3AF" } }
+          }
+        }
       });
     }
 
