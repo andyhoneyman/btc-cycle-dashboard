@@ -322,7 +322,17 @@
           scales: {
             x: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } },
             y: { type: "linear", display: true, position: "left", ticks: { color: "#6B7280" }, grid: { color: "#1F2937" }, title: { display: true, text: "mNAV", color: "#9CA3AF" } },
-            y1: { type: "linear", display: true, position: "right", ticks: { color: "#6B7280" }, grid: { drawOnChartArea: false }, title: { display: true, text: "BTC/share", color: "#9CA3AF" } }
+            y1: {
+              type: "linear",
+              display: true,
+              position: "right",
+              ticks: {
+                color: "#6B7280",
+                callback: function(value) { return value.toFixed(6); }
+              },
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: "BTC/share", color: "#9CA3AF" }
+            }
           }
         }
       });
@@ -344,7 +354,17 @@
           scales: {
             x: { ticks: { color: "#6B7280" }, grid: { color: "#1F2937" } },
             y: { type: "linear", display: true, position: "left", ticks: { color: "#6B7280" }, grid: { color: "#1F2937" }, title: { display: true, text: "mNAV", color: "#9CA3AF" } },
-            y1: { type: "linear", display: true, position: "right", ticks: { color: "#6B7280" }, grid: { drawOnChartArea: false }, title: { display: true, text: "BTC/share", color: "#9CA3AF" } }
+            y1: {
+              type: "linear",
+              display: true,
+              position: "right",
+              ticks: {
+                color: "#6B7280",
+                callback: function(value) { return value.toFixed(8); }
+              },
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: "BTC/share", color: "#9CA3AF" }
+            }
           }
         }
       });
